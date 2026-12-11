@@ -1,0 +1,46 @@
+name: Deploy to Firebase
+
+# Every push to `main` publishes the site (Firebase Hosting) and the Firestore
+# security rules. Needs ONE repository secret: FIREBASE_SERVICE_ACCOUNT (see SETUP.md, step 6).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check project id is set
+        run: |
+          if grep -q YOUR_FIREBASE_PROJECT_ID .firebaserc; then
+            echo "::error::Edit .firebaserc and put your real Firebase project id in it."; exit 1
+          fi
+
+      - name: Check Firebase web config is filled in
+        run: |
+          if grep -q "PASTE_" js/firebase-config.js; then
+            echo "::error::Paste your Firebase web config into js/firebase-config.js and set enabled: true."; exit 1
+          fi
+
+      - name: Deploy hosting + Firestore rules
+        env:
+          SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@latest deploy --only hosting,firestore --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"

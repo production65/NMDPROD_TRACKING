@@ -1,8 +1,12 @@
 # NMD Daily Production Report – GitHub + Firebase setup
 
 A static web app (no build step, no login). Everyone opens the same URL and sees the same live report.
-Anyone can open **Upload**, drop the daily DPR `.xlsx`, check the preview and press **Publish** – the dashboard
-updates for everybody within a second.
+Data can be updated two ways, and both update the dashboard for everybody within a second:
+
+1. **Upload Excel** – drop the daily DPR `.xlsx`, check the preview, press **Publish**.
+2. **Edit data (manual entry)** – no Excel needed. Type the numbers into the same tables as the workbook
+   (catalogue lines, daily plan, daily actuals, dispatch, ZV forecast, export DBs) and press **Save to dashboard**.
+   Totals, balances, run rate, adherence and charts are calculated automatically with the same formulas as your sheet.
 
 ```
 Browser ──reads/writes──▶ Firebase Firestore  (dpr/current + dpr_history/*)
@@ -55,6 +59,14 @@ Go to **Upload**, drop your Excel, **Publish**. Done.
 
 > If publishing says `permission-denied`, the rules were not deployed – run the command above again.
 
+## 3b. Host on GitHub Pages instead of Firebase Hosting (what most people do)
+
+Firebase is then used only as the database. Upload all files to the **root** of the repo, then
+**Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/ (root)` → Save**.
+Your site is `https://<user>.github.io/<repo>/`. You do not need the Firebase deploy workflow (it is kept
+in `extras/` and is inactive). Publish the rules once by pasting `firestore.rules` into
+**Firebase console → Firestore Database → Rules → Publish** (paste only that file – not `firebase.json`).
+
 ## 4. Put the code on GitHub
 
 Use a **private** repository: `tests/sample.xlsx` and `data/seed.json` contain your real production numbers.
@@ -80,7 +92,8 @@ Answer: your repo `owner/nmd-dpr` → *set up the workflow to run a build script
 Then delete the `deploy.yml` from this kit (or keep only one) so two workflows don’t deploy.
 This method deploys **Hosting only**; rules rarely change, redeploy them with `firebase deploy --only firestore`.
 
-### 5b. Use the workflow included in this kit (`.github/workflows/deploy.yml`) – deploys Hosting + rules
+### 5b. Use the workflow in `extras/deploy-firebase-hosting.yml` – deploys Hosting + rules
+(Copy it to `.github/workflows/deploy.yml` to activate it.)
 
 1. Google Cloud console → **IAM & Admin → Service accounts** (same project) → **Create service account** `github-deploy`.
 2. Grant roles: **Firebase Hosting Admin**, **Firebase Rules Admin**, **Service Usage Consumer**.
@@ -96,7 +109,25 @@ This method deploys **Hosting only**; rules rarely change, redeploy them with `f
 |---|---|
 | Anyone | Open the URL, browse Dashboard / Catalogue status / Daily plan / Daily trend / Dispatch log / ZV forecast. |
 | Whoever prepares the DPR | **Upload** → choose the day’s `NMD - DPR … .xlsx` → check the preview (month, statement date, totals) → **Publish**. |
+| No Excel today | **Edit data** → fill the tabs (see below) → **Save to dashboard**. |
 | Mistake? | **Upload → Upload history → Restore** brings back any of the last 10 versions. |
+
+### Manual entry (Edit data tab)
+
+| Tab | What you type | Calculated for you |
+|---|---|---|
+| Report info | Plant name, month, statement date, working days | Days completed, run rate, asking rate |
+| Catalogue | Schedule, dispatched, ready, yesterday/today/tomorrow plan, show stoppers (add / remove lines) | Balance, done vs plan, family totals, completion %, adherence |
+| Daily plan | Planned quantity per catalogue line per day | Total plan, plan till date (up to the statement date) |
+| Daily actuals | SPN / TPN / PS plan and actual per day, reasons for loss | Totals, cumulative, all dashboard charts |
+| Dispatch | Quantity dispatched per line per day | Row / day totals |
+| ZV forecast | Forecast per line for 3 months | Month totals on the dashboard |
+| Export DBs | Free table | – |
+
+- Your edits are a private draft until you press **Save to dashboard** (**Discard changes** throws them away).
+- **Start a new month** (Report info tab) copies all lines and clears every quantity.
+- Enter moves down a column. Greyed cells are calculated.
+- If two people save at the same time, the last save wins; every save is kept in **Upload → history** and can be restored.
 
 ### What the app reads from the workbook
 It finds tables by their headers, so you can keep editing the workbook as you do today. Hidden/old month sheets are ignored.
@@ -142,6 +173,8 @@ Spark plan limits are far above this app’s use (one ~35 KB document per upload
 index.html               page shell
 css/styles.css           styling (light + dark)
 js/app.js                views, charts, upload flow
+js/edit.js               manual data entry (Edit data tab)
+js/compute.js            the sheet's formulas (totals, run rate, adherence…)
 js/parser.js             Excel → JSON (header-based; also used by tests)
 js/store.js              Firestore (cloud) / localStorage (local) storage
 js/firebase-config.js    ← paste your Firebase web config here
@@ -149,6 +182,6 @@ data/seed.json           bundled sample shown until the first upload
 firebase.json            Hosting + Firestore config
 firestore.rules          security rules
 .firebaserc              ← your project id
-.github/workflows/deploy.yml   CI deploy
-tests/                   parser test + seed generator (npm test / npm run seed -- file.xlsx)
+extras/deploy-firebase-hosting.yml   optional CI deploy (inactive until copied to .github/workflows/)
+tests/                   parser + formula tests + seed generator (npm test / npm run seed -- file.xlsx)
 ```

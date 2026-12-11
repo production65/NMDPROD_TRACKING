@@ -1,5 +1,6 @@
 import { createStore } from './store.js';
 import { parseWorkbook } from './parser.js';
+import { initEditor } from './edit.js';
 
 /* ───────────── helpers ───────────── */
 const $ = (s, el = document) => el.querySelector(s);
@@ -19,7 +20,7 @@ const sum = (a) => a.reduce((s, x) => s + (x || 0), 0);
 /* ───────────── state ───────────── */
 const ui = { view: 'dashboard', data: null, rec: null, isSeed: false, store: null, pending: null, charts: [],
   cat: { q: '', family: '', active: true, sort: { key: 'schedule', dir: -1 } }, plan: { item: '', all: false } };
-const VIEWS = { dashboard, catalogue, plan, trend, dispatch, forecast, upload };
+const VIEWS = { dashboard, catalogue, plan, trend, dispatch, forecast, edit: () => editor.view(), upload };
 
 /* ───────────── derived data ───────────── */
 function series(d) {
@@ -234,12 +235,13 @@ function trend(d) {
 
 function dispatch(d) {
   const D = d.dispatch;
-  if (!D || !D.rows.length) return { html: '<div class="panel empty">No dispatches recorded for this month in the workbook.</div>' };
+  if (!D || !D.rows.length || !D.rows.some((r) => r.qty.some(Boolean))) return { html: '<div class="panel empty">No dispatches recorded for this month in the workbook.</div>' };
   const colT = D.dates.map((_, i) => sum(D.rows.map((r) => r.qty[i])));
+  const keep = D.dates.map((_, i) => i).filter((i) => colT[i]);
   const html = `<section class="panel"><h3>Dispatches by date – ${esc(monLbl(D.dates[0].slice(0, 7)))}</h3>
-  <div class="table-wrap"><table><thead><tr><th>Catalogue no</th>${D.dates.map((x) => `<th>${dayLbl(x)}</th>`).join('')}<th>Total</th></tr></thead><tbody>
-  ${D.rows.map((r) => `<tr><td><b>${esc(r.cat)}</b></td>${r.qty.map((v) => numCell(v)).join('')}<td><b>${fmt(sum(r.qty))}</b></td></tr>`).join('')}
-  <tr class="total"><td>Total</td>${colT.map((v) => `<td>${fmt(v)}</td>`).join('')}<td>${fmt(sum(colT))}</td></tr></tbody></table></div></section>`;
+  <div class="table-wrap"><table><thead><tr><th>Catalogue no</th>${keep.map((i) => `<th>${dayLbl(D.dates[i])}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+  ${D.rows.map((r) => `<tr><td><b>${esc(r.cat)}</b></td>${keep.map((i) => numCell(r.qty[i])).join('')}<td><b>${fmt(sum(r.qty))}</b></td></tr>`).join('')}
+  <tr class="total"><td>Total</td>${keep.map((i) => `<td>${fmt(colT[i])}</td>`).join('')}<td>${fmt(sum(colT))}</td></tr></tbody></table></div></section>`;
   return { html };
 }
 
@@ -359,6 +361,7 @@ function toast(msg, bad) {
 }
 
 /* ───────────── render / boot ───────────── */
+const editor = initEditor({ ui, $, esc, fmt, pct, render, toast });
 function render() {
   killCharts();
   const d = ui.data, view = $('#view');

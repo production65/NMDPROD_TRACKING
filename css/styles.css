@@ -86,3 +86,25 @@ th.sticky-col{background:var(--soft);z-index:3}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:6px 0 0;flex-wrap:wrap}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c);vertical-align:-1px}
 @media (max-width:640px){main{padding:14px 12px 40px}.top{padding:12px}.tabs{padding:0 8px}.two{grid-template-columns:1fr}}
+
+/* ── manual entry ── */
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.subtabs a{padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);text-decoration:none;font-weight:600}
+.subtabs a.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.kpis.mini{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.kpis.mini .kpi{padding:8px 12px}.kpi .value.small{font-size:18px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:8px 0 14px}
+.form label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-weight:600;font-size:12px}
+.form input,input.cell{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input.cell{width:72px;padding:4px 6px;text-align:right;font-variant-numeric:tabular-nums;border-color:transparent;background:transparent}
+input.cell:hover{border-color:var(--line)}
+input.cell:focus,.form input:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--panel);border-color:var(--accent)}
+input.cell[type=text],input.cell[type=month]{text-align:left}
+input.w-cat{width:150px;font-weight:600}input.w-fam{width:140px}input.w-note{width:200px}input.w-day{width:46px;padding:4px 3px;text-align:center}input.w-day2{width:90px}
+table.edit td{padding:2px 4px}
+table.edit th.heat,table.edit td.heat{min-width:48px}
+td.ro{color:var(--muted);background:var(--soft)}
+th.sun,tr.sunrow td{background:color-mix(in srgb,var(--warn-bg) 50%,transparent)}
+td.today{box-shadow:inset 3px 0 0 var(--accent)}
+button.x{border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;padding:0 6px;border-radius:4px}
+button.x:hover{color:var(--bad);background:var(--bad-bg)}

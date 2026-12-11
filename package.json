@@ -5,7 +5,7 @@
   "type": "module",
   "description": "NMD Daily Production Report dashboard (static site + Firebase Firestore)",
   "scripts": {
-    "test": "node tests/parse-test.mjs",
+    "test": "node tests/parse-test.mjs && node tests/compute-test.mjs",
     "seed": "node tests/make-seed.mjs",
     "serve": "npx http-server . -p 8080 -c-1"
   },
