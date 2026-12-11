@@ -1,0 +1,15 @@
+{
+  "name": "nmd-dpr-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NMD Daily Production Report dashboard (static site + Firebase Firestore)",
+  "scripts": {
+    "test": "node tests/parse-test.mjs",
+    "seed": "node tests/make-seed.mjs",
+    "serve": "npx http-server . -p 8080 -c-1"
+  },
+  "devDependencies": {
+    "xlsx": "0.18.5"
+  }
+}

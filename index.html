@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NMD Daily Production Report</title>
+  <meta name="description" content="Daily production, dispatch and plan-adherence dashboard">
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1 id="title">Daily Production Report</h1>
+      <p id="subtitle" class="muted">Loading…</p>
+    </div>
+    <div class="top-right">
+      <span id="modeBadge" class="badge" title=""></span>
+      <a class="btn primary" href="#upload">Upload Excel</a>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#catalogue">Catalogue status</a>
+    <a href="#plan">Daily plan</a>
+    <a href="#trend">Daily trend</a>
+    <a href="#dispatch">Dispatch log</a>
+    <a href="#forecast">ZV forecast</a>
+    <a href="#upload">Upload</a>
+  </nav>
+  <main id="view" aria-live="polite"></main>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
